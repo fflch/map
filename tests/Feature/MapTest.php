@@ -67,7 +67,7 @@ class MapTest extends TestCase
         foreach (['/', '/portal', '/catalogo', '/xml', '/mapa', '/catalogo/0900', '/catalogo/0900.xml', '/catalogo.xml', "/edicoes/{$edicao->id}", '/paginas/projeto'] as $url) {
             $this->get($url)->assertOk();
         }
-        $this->get('/xml')->assertSee('0900.xml')->assertSee('Modernizada')->assertDontSee('Código XML');
+        $this->get('/xml')->assertSee('0900.xml')->assertSee('Modernizada')->assertDontSee('Editar XML');
     }
 
     public function test_visitante_nao_edita_e_qualquer_pessoa_logada_edita(): void
@@ -82,7 +82,7 @@ class MapTest extends TestCase
         foreach ($urls as $url) {
             $this->get($url)->assertOk();
         }
-        $this->get('/xml')->assertSee('Código XML');
+        $this->get('/xml')->assertSee('Editar XML');
     }
 
     public function test_camadas_seguem_a_hierarquia_do_manual(): void
@@ -146,6 +146,20 @@ class MapTest extends TestCase
         $this->assertStringContainsString('karta', $edicao->fresh()->xml);
         // outra pessoa com a tela antiga não sobrescreve
         $this->put("/edicoes/{$edicao->id}/xml", $envio)->assertSessionHasErrors('xml');
+    }
+
+    public function test_editor_visual_recebe_campos_modelos_e_descritores(): void
+    {
+        $edicao = $this->edicao();
+        foreach (["/edicoes/{$edicao->id}/xml", '/fichas/0900/xml'] as $url) {
+            $tela = $this->actingAs($this->pessoa)->get($url)->assertOk()->assertSee('js/xml-visual.js', false);
+            $visual = $tela->viewData('visual');
+            $this->assertCount(count(config('map.campos')), $visual['campos']);
+            // "publicar" aparece duas vezes no padrão: o editor depende do nome no XML, não da chave
+            $this->assertSame(['publicar', 'publicar_documento'], $visual['campos']->where('n', 'publicar')->pluck('chave')->all());
+            $this->assertArrayHasKey('original manuscript', $visual['modelos']);
+            $this->assertContains('sobrescrito', $visual['descritores']['w']);
+        }
     }
 
     public function test_editar_palavra_preserva_quebras_e_detecta_conflito(): void

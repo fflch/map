@@ -30,7 +30,7 @@
             <td><a href="{{ route('catalogo.show', $registro) }}">{{ $registro->nome }}</a><div class="small text-muted">{{ $edicao->titulo }}, {{ number_format($edicao->palavras, 0, ',', '.') }} palavras @unless ($registro->publicado && $edicao->publicada)<span class="badge text-bg-warning">Oculta</span>@endunless</div></td>
             <td class="small">@foreach (array_intersect_key(config('map.camadas'), array_flip($edicao->camadas ?? [])) as $c => $info)<a class="me-2 d-inline-block" href="{{ route('edicoes.show', ['edicao' => $edicao, 'camada' => $c]) }}">{{ $info['rotulo'] }}</a>@endforeach</td>
             <td class="small text-nowrap"><a href="{{ route('edicoes.baixar', [$edicao, 'xml']) }}" target="_blank">Ver</a> · <a href="{{ route('edicoes.baixar', ['edicao' => $edicao, 'formato' => 'xml', 'baixar' => 1]) }}">Baixar</a></td>
-            @auth<td class="small"><a class="me-2 d-inline-block" href="{{ route('registros.edit', $registro) }}">Campos da ficha</a><a class="me-2 d-inline-block" href="{{ route('edicoes.show', ['edicao' => $edicao, 'editar' => 1]) }}">Palavras</a><a class="me-2 d-inline-block" href="{{ route('edicoes.xml', $edicao) }}">Código XML</a><a class="d-inline-block" href="{{ route('edicoes.edit', $edicao) }}">Fac-símiles</a></td>@endauth
+            @auth<td class="small"><a class="me-2 d-inline-block" href="{{ route('registros.edit', $registro) }}">Campos da ficha</a><a class="me-2 d-inline-block" href="{{ route('edicoes.show', ['edicao' => $edicao, 'editar' => 1]) }}">Palavras</a><a class="me-2 d-inline-block" href="{{ route('edicoes.xml', $edicao) }}">Editar XML</a><a class="d-inline-block" href="{{ route('edicoes.edit', $edicao) }}">Fac-símiles</a></td>@endauth
           </tr>
         @empty
           <tr>
@@ -38,7 +38,7 @@
             <td><a href="{{ route('catalogo.show', $registro) }}">{{ $registro->nome }}</a><div class="small text-muted">Só a ficha, sem texto editado @unless ($registro->publicado)<span class="badge text-bg-warning">Oculta</span>@endunless</div></td>
             <td class="small"><a href="{{ route('catalogo.show', $registro) }}">Ficha</a></td>
             <td class="small text-nowrap"><a href="{{ route('catalogo.ficha-xml', $registro->codigo) }}" target="_blank">Ver</a> · <a href="{{ route('catalogo.ficha-xml', ['codigo' => $registro->codigo, 'baixar' => 1]) }}">Baixar</a></td>
-            @auth<td class="small"><a class="me-2 d-inline-block" href="{{ route('registros.edit', $registro) }}">Campos da ficha</a><a class="me-2 d-inline-block" href="{{ route('registros.xml', $registro) }}">Código XML</a><a class="d-inline-block" href="{{ route('registros.edit', $registro) }}#edicoes">Enviar texto</a></td>@endauth
+            @auth<td class="small"><a class="me-2 d-inline-block" href="{{ route('registros.edit', $registro) }}">Campos da ficha</a><a class="me-2 d-inline-block" href="{{ route('registros.xml', $registro) }}">Editar XML</a><a class="d-inline-block" href="{{ route('registros.edit', $registro) }}#edicoes">Enviar texto</a></td>@endauth
           </tr>
         @endforelse
       @empty

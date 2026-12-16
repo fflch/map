@@ -213,4 +213,19 @@ class Registro extends Model
 
         return ltrim($codigoMap, '0').mb_strtoupper(Str::ascii(implode('', $m[0])));
     }
+
+    /** Sugestões dos campos de tipo "lista": valores fixos + os já usados no catálogo. */
+    public static function sugestoes(): array
+    {
+        $sugestoes = [];
+        $todos = self::pluck('metadados');
+        foreach (config('map.campos') as $chave => $campo) {
+            if (($campo['tipo'] ?? null) === 'lista') {
+                $sugestoes[$chave] = collect($campo['opcoes'] ?? [])->merge($todos->pluck($chave))
+                    ->filter(fn ($v) => $v && $v !== '-' && mb_strlen($v) <= 150)->unique()->sort()->values();
+            }
+        }
+
+        return $sugestoes;
+    }
 }

@@ -35,7 +35,7 @@
       @auth<div class="dropdown"><button class="btn btn-sm btn-map dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Editar</button>
         <ul class="dropdown-menu dropdown-menu-end">
           <li><a class="dropdown-item" href="{{ route('edicoes.edit', $edicao) }}">Título, créditos e fac-símiles</a></li>
-          <li><a class="dropdown-item" href="{{ route('edicoes.xml', $edicao) }}">XML completo</a></li>
+          <li><a class="dropdown-item" href="{{ route('edicoes.xml', $edicao) }}">Editar XML (visual ou código)</a></li>
           <li><a class="dropdown-item" href="{{ route('historico.index', ['tipo' => 'edicao', 'id' => $edicao->id]) }}">Histórico</a></li>
         </ul></div>@endauth
     </div>
@@ -72,7 +72,7 @@
     <div class="d-flex justify-content-between align-items-center mt-4 mb-2"><strong>Morfologia</strong><button type="button" class="btn btn-sm btn-outline-map" id="nova-morfologia"><i class="bi bi-plus-lg"></i> Etiqueta</button></div>
     <div id="p-morfologia"></div>
     <div class="d-flex gap-2 mt-4"><button class="btn btn-map">Salvar</button><button type="button" class="btn btn-outline-secondary" id="proxima">Próxima palavra</button></div>
-    <p class="form-text mt-3">Para juntar, dividir, incluir ou apagar palavras, use Editar › XML completo.</p>
+    <p class="form-text mt-3">Para juntar, dividir, incluir ou apagar palavras, use o <a href="{{ route('edicoes.xml', $edicao) }}">editor visual do XML</a>.</p>
   </form>
 </div>
 <datalist id="descritores">@foreach ($edicao->hiperedicao()->descritores() as $d)<option value="{{ $d }}">@endforeach</datalist>

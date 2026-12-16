@@ -186,6 +186,23 @@ class XmlMap
         return $mapa;
     }
 
+    /** O que public/js/xml-visual.js precisa saber do padrão: campos, modelos de blocos, etiquetas e descritores. */
+    public static function dadosDoEditor(): array
+    {
+        $sugestoes = Registro::sugestoes();
+
+        return [
+            'campos' => collect(config('map.campos'))->map(fn ($c, $chave) => [
+                'chave' => $chave, 'n' => $c['n'] ?? $chave, 'secao' => $c['secao'], 'rotulo' => $c['rotulo'], 'tipo' => $c['tipo'] ?? 'texto',
+                'ajuda' => $c['ajuda'] ?? '', 'opcoes' => $sugestoes[$chave] ?? $c['opcoes'] ?? [],
+            ])->values(),
+            'secoes' => config('map.secoes'),
+            'etiquetas' => config('map.etiquetas'),
+            'modelos' => config('map.modelos'),
+            'descritores' => config('map.descritores'),
+        ];
+    }
+
     /** XML da edição sem o bloco MAP, que vive na ficha e é recolocado na exportação. */
     private function semMetadadosMap(DOMDocument $dom): string
     {

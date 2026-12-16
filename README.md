@@ -12,7 +12,8 @@ as páginas do portal são montadas a partir dele, e ele pode ser enviado, edita
 | Ver o XML como página | **XML**, coluna *Ver em HTML* (diplomática, semidiplomática, atualizada, modernizada) |
 | Editar os campos por formulário | **XML › Campos da ficha** |
 | Editar o texto palavra a palavra | **XML › Palavras** (clique na palavra) |
-| Editar o XML bruto, ou trocá-lo por um arquivo | **XML › Código XML** |
+| Incluir, dividir, juntar ou apagar palavras, frases e parágrafos; adicionar campos e blocos de dados | **XML › Editar XML**, modo *Visual* |
+| Editar o XML bruto, ou trocá-lo por um arquivo | **XML › Editar XML**, modo *Código* |
 | Enviar capa, anexos e fac-símiles | edição da ficha e **XML › Fac-símiles** |
 | Desfazer uma alteração | **Editar › Histórico** |
 
@@ -94,5 +95,6 @@ Apache: `ProxyPreserveHost On`, `RequestHeader set X-Forwarded-Proto "https"` e 
 ## Para mexer no código
 
 - `config/map.php`: campos do XML (ordem, rótulos, ajuda), etiquetas e camadas de leitura. Campo novo se cria aqui.
+- `public/js/xml-visual.js` é o modo visual do editor de XML; os blocos e descritores que ele sugere ficam em `modelos` e `descritores` de `config/map.php`.
 - `app/Services/XmlMap.php` lê e escreve o XML; `Hiperedicao.php` monta as camadas e edita palavras; `Importador.php` aplica o XML ao banco.
 - Os endereços do site antigo (`/MAP.html`, `/MAP/Catalogo.html#0031`, `/MAP/0031_dip.html`…) redirecionam para os novos (`LegadoController`).

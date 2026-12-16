@@ -24,17 +24,7 @@ class RegistroController extends Controller
 
     private function formulario(Registro $registro)
     {
-        // sugestões dos campos de tipo "lista": valores fixos + os já usados no catálogo
-        $sugestoes = [];
-        $todos = Registro::pluck('metadados');
-        foreach (config('map.campos') as $chave => $campo) {
-            if (($campo['tipo'] ?? null) === 'lista') {
-                $sugestoes[$chave] = collect($campo['opcoes'] ?? [])->merge($todos->pluck($chave))
-                    ->filter(fn ($v) => $v && $v !== '-' && mb_strlen($v) <= 150)->unique()->sort()->values();
-            }
-        }
-
-        return view('registros.form', compact('registro', 'sugestoes'));
+        return view('registros.form', ['registro' => $registro, 'sugestoes' => Registro::sugestoes()]);
     }
 
     public function store(Request $request)
@@ -121,6 +111,7 @@ class RegistroController extends Controller
             'assinatura' => md5(json_encode([$registro->metadados, $registro->extras])),
             'acao' => route('registros.salvar-xml', $registro),
             'voltar' => route('catalogo.show', $registro),
+            'visual' => XmlMap::dadosDoEditor(),
         ]);
     }
 

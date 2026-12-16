@@ -125,6 +125,7 @@ class EdicaoController extends Controller
             'assinatura' => $this->assinatura($edicao),
             'acao' => route('edicoes.salvar-xml', $edicao),
             'voltar' => route('edicoes.show', $edicao),
+            'visual' => XmlMap::dadosDoEditor(),
         ]);
     }
 
