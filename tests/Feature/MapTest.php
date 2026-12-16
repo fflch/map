@@ -85,6 +85,15 @@ class MapTest extends TestCase
         $this->actingAs($this->pessoa)->get('/ajuda')->assertOk();
     }
 
+    public function test_editor_de_pagina_nao_repete_ids_do_layout(): void
+    {
+        Pagina::create(['slug' => 'equipe', 'titulo' => 'Equipe', 'conteudo' => '<p>Texto da equipe</p>']);
+        $html = $this->actingAs($this->pessoa)->get('/paginas/equipe/editar')->assertOk()->assertSee('Texto da equipe')->getContent();
+        preg_match_all('/\sid="([^"]+)"/', $html, $m);
+        $this->assertSame([], array_keys(array_filter(array_count_values($m[1]), fn ($n) => $n > 1)));
+        $this->assertStringContainsString("getElementById('conteudo-html')", $html);
+    }
+
     public function test_visitante_nao_edita_e_qualquer_pessoa_logada_edita(): void
     {
         $edicao = $this->edicao();

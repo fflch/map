@@ -20,7 +20,7 @@
       <button type="button" class="btn btn-sm btn-dark ms-auto" id="ver-html" aria-pressed="false">Ver HTML</button>
     </div>
     <div class="form-control conteudo mw-100" id="visual" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Conteúdo" style="min-height: 22rem; max-height: 70vh; overflow: auto"></div>
-    <textarea class="form-control font-monospace" id="conteudo" name="conteudo" rows="22" hidden aria-label="Conteúdo em HTML">{{ old('conteudo', $pagina->conteudo) }}</textarea>
+    <textarea class="form-control font-monospace" id="conteudo-html" name="conteudo" rows="22" hidden aria-label="Conteúdo em HTML">{{ old('conteudo', $pagina->conteudo) }}</textarea>
     <div class="mt-3 d-flex gap-2"><button class="btn btn-map">Salvar</button><a class="btn btn-outline-secondary" href="{{ $pagina->exists ? route('paginas.show', $pagina) : route('paginas.index') }}">Cancelar</a></div>
   </form>
   @if ($pagina->exists)<form method="POST" action="{{ route('paginas.destroy', $pagina) }}" data-confirmar="Excluir a página {{ $pagina->titulo }}? Isto não pode ser desfeito.">@csrf @method('DELETE')<button class="btn btn-outline-danger">Excluir página</button></form>@endif
@@ -29,7 +29,7 @@
 @section('scripts')
 <script>
 (() => {
-  const visual = document.getElementById('visual'), html = document.getElementById('conteudo'), alternar = document.getElementById('ver-html');
+  const visual = document.getElementById('visual'), html = document.getElementById('conteudo-html'), alternar = document.getElementById('ver-html');
   // o HTML guardado já foi limpo no servidor; o digitado agora é lido num documento inerte e limpo ao salvar
   const carregar = () => {
     const doc = new DOMParser().parseFromString(html.value, 'text/html');
