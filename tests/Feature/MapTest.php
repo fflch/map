@@ -64,10 +64,25 @@ class MapTest extends TestCase
     {
         $edicao = $this->edicao();
         Pagina::create(['slug' => 'projeto', 'titulo' => 'Projeto', 'conteudo' => '<p>Oi</p>', 'no_menu' => true]);
-        foreach (['/', '/portal', '/catalogo', '/xml', '/mapa', '/catalogo/0900', '/catalogo/0900.xml', '/catalogo.xml', "/edicoes/{$edicao->id}", '/paginas/projeto'] as $url) {
+        foreach (['/', '/ajuda', '/portal', '/catalogo', '/xml', '/mapa', '/catalogo/0900', '/catalogo/0900.xml', '/catalogo.xml', "/edicoes/{$edicao->id}", '/paginas/projeto'] as $url) {
             $this->get($url)->assertOk();
         }
         $this->get('/xml')->assertSee('0900.xml')->assertSee('Modernizada')->assertDontSee('Editar XML');
+    }
+
+    public function test_indice_da_ajuda_aponta_para_secoes_que_existem(): void
+    {
+        $this->get('/')->assertSee(route('ajuda'));
+        $html = $this->get('/ajuda')->getContent();
+        preg_match_all('/<li><a href="#([\w-]+)"/', $html, $m);
+        $this->assertNotEmpty($m[1]);
+        foreach ($m[1] as $id) {
+            $this->assertStringContainsString("<section id=\"$id\">", $html);
+        }
+        foreach (config('map.camadas') as $camada) {
+            $this->assertStringContainsString($camada['rotulo'], $html);
+        }
+        $this->actingAs($this->pessoa)->get('/ajuda')->assertOk();
     }
 
     public function test_visitante_nao_edita_e_qualquer_pessoa_logada_edita(): void

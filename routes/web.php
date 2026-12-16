@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PortalController::class, 'inicio'])->name('inicio');
 Route::get('/portal', [PortalController::class, 'mosaico'])->name('mosaico');
 Route::get('/mapa', [PortalController::class, 'mapa'])->name('mapa');
+Route::view('/ajuda', 'ajuda')->name('ajuda');
 
 Route::get('/catalogo', [CatalogoController::class, 'index'])->name('catalogo.index');
 Route::get('/catalogo.xml', [CatalogoController::class, 'xml'])->name('catalogo.xml');

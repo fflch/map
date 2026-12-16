@@ -20,6 +20,8 @@ as páginas do portal são montadas a partir dele, e ele pode ser enviado, edita
 Qualquer pessoa que entra com a senha única pode criar, enviar e editar tudo. Visitantes só leem o que está
 "Visível no portal" e não veem os campos de controle interno, nem no XML.
 
+O guia para quem usa o sistema está em `/ajuda` (menu **Ajuda**, público): `resources/views/ajuda.blade.php`.
+
 ## Desenvolvimento
 
 ```bash

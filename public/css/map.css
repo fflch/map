@@ -140,6 +140,18 @@ h2 { font-size: 1.85rem; }
 .conteudo img { max-width: 100%; height: auto; }
 .conteudo table { font-size: 1rem; width: 100%; margin-bottom: 1rem; } .conteudo td, .conteudo th { border: 1px solid var(--linha); padding: .3rem .5rem; vertical-align: top; }
 
+/* ajuda */
+.ajuda section, .ajuda h3[id] { scroll-margin-top: 5rem; }
+.ajuda section { margin-bottom: 3rem; }
+.ajuda section > p, .ajuda section > ul, .ajuda section > ol, .ajuda-lista { max-width: 46rem; }
+.ajuda h3 { font-size: 1.35rem; margin-top: 1.6rem; }
+.ajuda li { margin-bottom: .35rem; }
+.ajuda-indice { list-style: none; padding: 0; position: sticky; top: 5.5rem; }
+.ajuda summary { cursor: pointer; }
+.ajuda-lista dd { margin-bottom: .9rem; }
+.ajuda pre { background: #fff; border: 1px solid var(--linha); padding: .6rem .8rem; margin: .5rem 0 0; white-space: pre-wrap; }
+@media (max-width: 991px) { .ajuda-indice { position: static; columns: 2; } }
+
 /* mapa */
 #mapa { height: calc(100vh - 56px); min-height: 480px; }
 

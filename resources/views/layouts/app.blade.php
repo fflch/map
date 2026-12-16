@@ -34,6 +34,7 @@
             @endforeach
           </ul>
         </li>
+        <li class="nav-item"><a @class(['nav-link', 'active' => request()->routeIs('ajuda')]) href="{{ route('ajuda') }}">Ajuda</a></li>
         @auth
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-pencil-square"></i> Editar</a>
