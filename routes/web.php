@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/importar', [ImportacaoController::class, 'store']);
 
     Route::get('/biblioteca', [ArquivoController::class, 'index'])->name('arquivos.index');
+    Route::get('/biblioteca.json', [ArquivoController::class, 'lista'])->name('arquivos.lista');
     Route::post('/arquivos', [ArquivoController::class, 'store'])->name('arquivos.store');
     Route::put('/arquivos/{arquivo}', [ArquivoController::class, 'update'])->name('arquivos.update');
     Route::delete('/arquivos/{arquivo}', [ArquivoController::class, 'destroy'])->name('arquivos.destroy');

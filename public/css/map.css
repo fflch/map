@@ -140,6 +140,10 @@ h2 { font-size: 1.85rem; }
 .conteudo img { max-width: 100%; height: auto; }
 .conteudo table { font-size: 1rem; width: 100%; margin-bottom: 1rem; } .conteudo td, .conteudo th { border: 1px solid var(--linha); padding: .3rem .5rem; vertical-align: top; }
 
+/* editor de páginas */
+#visual .escolhido { outline: 3px solid var(--rosa); outline-offset: 2px; }
+#visual.soltar { outline: 3px dashed var(--teal); }
+
 /* ajuda */
 .ajuda section, .ajuda h3[id] { scroll-margin-top: 5rem; }
 .ajuda section { margin-bottom: 3rem; }

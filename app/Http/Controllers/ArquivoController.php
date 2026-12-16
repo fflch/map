@@ -70,10 +70,44 @@ class ArquivoController extends Controller
         return view('biblioteca', [
             'pastas' => $pastas,
             'pasta' => $pasta,
-            'arquivos' => Arquivo::whereNull('registro_id')->when($pasta, fn ($q) => $q->where('pasta', $pasta))
-                ->when($request->query('q'), fn ($q, $t) => $q->where('nome', 'like', '%'.addcslashes($t, '%_\\').'%'))
-                ->latest('id')->paginate(48)->withQueryString(),
+            'arquivos' => $this->daBiblioteca($request)->paginate(48)->withQueryString(),
         ]);
+    }
+
+    private function daBiblioteca(Request $request)
+    {
+        $filtros = $request->validate(['q' => 'nullable|string|max:200', 'pasta' => 'nullable|string|max:100']);
+        $termo = '%'.addcslashes($filtros['q'] ?? '', '%_\\').'%';
+
+        return Arquivo::whereNull('registro_id')
+            ->when($filtros['pasta'] ?? null, fn ($q, $p) => $q->where('pasta', $p))
+            ->when($filtros['q'] ?? null, fn ($q) => $q->where(fn ($w) => $w->where('nome', 'like', $termo)->orWhere('legenda', 'like', $termo)))
+            ->latest('id');
+    }
+
+    /** A biblioteca em JSON, para o seletor do editor de páginas. */
+    public function lista(Request $request)
+    {
+        $request->validate(['ids' => 'nullable|array|max:500', 'ids.*' => 'integer', 'imagens' => 'nullable|boolean']);
+        // "ids": os arquivos já usados na página, que podem ser também de uma ficha
+        $consulta = $request->has('ids') ? Arquivo::whereIn('id', $request->query('ids'))->latest('id') : $this->daBiblioteca($request);
+        $arquivos = $consulta->when($request->boolean('imagens'), fn ($q) => $q->where('mime', 'like', 'image/%')->where('mime', '!=', 'image/tiff'))->paginate(48);
+
+        return [
+            'arquivos' => $arquivos->getCollection()->map($this->paraJson(...)),
+            'total' => $arquivos->total(),
+            'proxima' => $arquivos->hasMorePages() ? $arquivos->currentPage() + 1 : null,
+            'pastas' => Arquivo::whereNull('registro_id')->whereNotNull('pasta')->distinct()->orderBy('pasta')->pluck('pasta'),
+        ];
+    }
+
+    private function paraJson(Arquivo $arquivo): array
+    {
+        return [
+            'id' => $arquivo->id, 'nome' => $arquivo->nome, 'legenda' => $arquivo->legenda, 'pasta' => $arquivo->pasta,
+            'tamanho' => $arquivo->tamanhoLegivel(), 'imagem' => $arquivo->ehImagem(), 'url' => $arquivo->url(),
+            'miniatura' => $arquivo->ehImagem() ? $arquivo->url(400) : null,
+        ];
     }
 
     /** Upload de capa, fac-símiles, anexos da ficha ou arquivos da biblioteca. */
@@ -102,8 +136,9 @@ class ArquivoController extends Controller
         $pagina = (int) $edicao?->facsimiles()->max('pagina');
         // "img2" antes de "img10", para que as páginas entrem na ordem
         $arquivos = collect($request->file('arquivos'))->sortBy(fn ($a) => $a->getClientOriginalName(), SORT_NATURAL);
+        $enviados = [];
         foreach ($arquivos as $arquivo) {
-            Arquivo::guardar($arquivo->getRealPath(), $arquivo->getClientOriginalName(), [
+            $enviados[] = Arquivo::guardar($arquivo->getRealPath(), $arquivo->getClientOriginalName(), [
                 'registro_id' => $registroId,
                 'edicao_id' => $edicao?->id,
                 'tipo' => $dados['tipo'],
@@ -111,6 +146,10 @@ class ArquivoController extends Controller
                 'pasta' => $registroId ? null : ($dados['pasta'] ?? null ?: 'Geral'),
                 'legenda' => $dados['legenda'] ?? null,
             ]);
+        }
+
+        if ($request->expectsJson()) {
+            return ['arquivos' => array_map($this->paraJson(...), $enviados)];
         }
 
         return back()->with('ok', $arquivos->count() === 1 ? 'Arquivo enviado.' : $arquivos->count().' arquivos enviados.');

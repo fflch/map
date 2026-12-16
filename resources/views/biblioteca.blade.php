@@ -15,6 +15,12 @@
     <a @class(['btn btn-sm', 'btn-dark' => ! $pasta, 'btn-outline-dark' => $pasta]) href="{{ route('arquivos.index') }}">Todas</a>
     @foreach ($pastas as $nome => $n)<a @class(['btn btn-sm', 'btn-dark' => $pasta === $nome, 'btn-outline-dark' => $pasta !== $nome]) href="{{ route('arquivos.index', ['pasta' => $nome]) }}">{{ $nome }} ({{ $n }})</a>@endforeach
   </div>
+  <form class="row g-2 mb-3">
+    @if ($pasta)<input type="hidden" name="pasta" value="{{ $pasta }}">@endif
+    <div class="col-sm-5"><input class="form-control" type="search" name="q" value="{{ request('q') }}" placeholder="Nome ou legenda" aria-label="Buscar arquivo"></div>
+    <div class="col-auto"><button class="btn btn-map">Buscar</button></div>
+  </form>
+  @if ($arquivos->isEmpty())<p>Nenhum arquivo encontrado.</p>@endif
   @include('partials.arquivos', ['arquivos' => $arquivos, 'campo' => 'pasta'])
   <div class="mt-4">{{ $arquivos->onEachSide(1)->links() }}</div>
 </div>

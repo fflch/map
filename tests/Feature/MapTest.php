@@ -91,7 +91,32 @@ class MapTest extends TestCase
         $html = $this->actingAs($this->pessoa)->get('/paginas/equipe/editar')->assertOk()->assertSee('Texto da equipe')->getContent();
         preg_match_all('/\sid="([^"]+)"/', $html, $m);
         $this->assertSame([], array_keys(array_filter(array_count_values($m[1]), fn ($n) => $n > 1)));
-        $this->assertStringContainsString("getElementById('conteudo-html')", $html);
+        $this->assertContains('conteudo-html', $m[1]);
+    }
+
+    public function test_seletor_lista_filtra_e_envia_arquivos_da_biblioteca(): void
+    {
+        $this->getJson('/biblioteca.json')->assertUnauthorized();
+        $this->actingAs($this->pessoa);
+        $envio = fn ($arquivo, $pasta) => $this->postJson('/arquivos', ['tipo' => 'documento', 'pasta' => $pasta, 'arquivos' => [$arquivo]]);
+        $manual = $envio(UploadedFile::fake()->create('manual.pdf', 10, 'application/pdf'), 'Manuais')->assertOk()->json('arquivos.0');
+        $foto = $envio(UploadedFile::fake()->image('foto.png'), 'Fotos')->assertOk()->json('arquivos.0');
+        $envio(UploadedFile::fake()->create('x.php', 1), 'Fotos')->assertUnprocessable();
+
+        $this->assertNull($manual['miniatura']);
+        $ids = fn (string $filtro) => array_column($this->getJson('/biblioteca.json?'.$filtro)->assertOk()->json('arquivos'), 'id');
+        $this->assertSame([$foto['id'], $manual['id']], $ids(''));
+        $this->assertSame([$manual['id']], $ids('pasta=Manuais'));
+        $this->assertSame([$manual['id']], $ids('q=manu'));
+        $this->assertSame([$foto['id']], $ids('imagens=1'));
+        $this->assertSame([$manual['id']], $ids('ids[]='.$manual['id']));
+        $this->get('/biblioteca?q=manu')->assertSee('manual.pdf')->assertDontSee('foto.png');
+
+        // o que o editor insere sobrevive à limpeza do HTML
+        $html = '<p><img src="/arquivos/2/foto.png" alt="Foto"><a href="/arquivos/1/manual.pdf">Manual</a></p>';
+        $this->post('/paginas', ['titulo' => 'Manuais', 'ordem' => 1, 'conteudo' => $html]);
+        $this->assertStringContainsString('src="/arquivos/2/foto.png" alt="Foto"', Pagina::first()->conteudo);
+        $this->assertStringContainsString('href="/arquivos/1/manual.pdf"', Pagina::first()->conteudo);
     }
 
     public function test_visitante_nao_edita_e_qualquer_pessoa_logada_edita(): void

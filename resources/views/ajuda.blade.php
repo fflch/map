@@ -158,7 +158,7 @@
         <p>Na ficha, clique em <strong>Editar ficha e arquivos</strong>, desça até <strong>Edições (texto em XML)</strong> e envie o XML. Em seguida o sistema abre a tela para enviar os fac-símiles.</p>
 
         <h3 id="nova-pagina">Uma página do site</h3>
-        <p>Em <a href="{{ route('paginas.index') }}">Editar › Páginas</a> ficam os textos institucionais. Marque <strong>Mostrar no menu “O projeto”</strong> para que a página apareça no menu. Imagens precisam ser enviadas antes à Biblioteca.</p>
+        <p>Em <a href="{{ route('paginas.index') }}">Editar › Páginas</a> ficam os textos institucionais. Marque <strong>Mostrar no menu “O projeto”</strong> para que a página apareça no menu. Os botões <strong>Imagem</strong> e <strong>Arquivo</strong> abrem a Biblioteca: escolha algo já enviado ou envie do computador ali mesmo. Para trocar um arquivo por uma versão nova, clique nele dentro do texto e use <strong>Trocar arquivo</strong>.</p>
       </section>
 
       <section id="nova-ficha">
