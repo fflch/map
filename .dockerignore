@@ -1,0 +1,9 @@
+html
+antigo-django
+antigo-moodle
+.git
+.env
+vendor
+node_modules
+storage/app/private/*
+storage/logs/*

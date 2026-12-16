@@ -1,33 +1,98 @@
-## Sobre
-O Projeto Mulheres na América Portuguesa - M.A.P. - é um Projeto conduzido por pesquisadoras do Grupo de Pesquisas Humanidades Digitais , abrigado no Núcleo de Apoio à Pesquisas em Etimologia e História da Língua Portuguesa ( NEHiLP) da Universidade de São Paulo e ligado ao Laboratório Virtual de Humanidades Digitais (LaViHD).
+# M.A.P. – Mulheres na América Portuguesa
 
-O M.A.P. está reunindo um conjunto de fontes documentais imensamente importantes para os estudos filológicos e para os estudos da história das mulheres no Brasil, na forma de documentos escritos por mulheres, ou que relatam seu discurso, entre 1500 e 1822, no espaço atlântico português (veja aqui nosso projeto completo e as perguntas que o motivaram).
+Portal, catálogo e edições filológicas digitais do projeto M.A.P. (FFLCH/USP). O XML é o centro do sistema:
+as páginas do portal são montadas a partir dele, e ele pode ser enviado, editado e baixado pela interface.
 
-A metodologia seguida no Projeto trata essa documentação a partir de duas premissas: primeiro, importa-nos, centralmente, a literalidade da expressão e a literalidade do relato da expressão, sendo esta uma investigação originária do campo da filologia e da linguística histórica. Segundo, do ponto de vista computacional, partimos do compromisso com as tecnologias transferíveis e o acesso aberto, sendo nosso objetivo a difusão e democratização da informação encerrada na documentação trabalhada.
+## Onde fica cada coisa
 
-Para reunir esses documentos, pesquisamos em arquivos e acervos digitais no Brasil e em Portugal. Depois de ler, discutir e preparar filologicamente cada documento, sistematizamos as informações em um Catálogo Digital com acesso livre.
+| Quero... | Vá em |
+|---|---|
+| Ver a lista de XML | menu **XML** |
+| Carregar um ou vários XML | **XML › Carregar XML** |
+| Ver o XML como página | **XML**, coluna *Ver em HTML* (diplomática, semidiplomática, atualizada, modernizada) |
+| Editar os campos por formulário | **XML › Campos da ficha** |
+| Editar o texto palavra a palavra | **XML › Palavras** (clique na palavra) |
+| Editar o XML bruto, ou trocá-lo por um arquivo | **XML › Código XML** |
+| Enviar capa, anexos e fac-símiles | edição da ficha e **XML › Fac-símiles** |
+| Desfazer uma alteração | **Editar › Histórico** |
 
-## Procedimentos mínimos para ambiente de desenvolvimento
+Qualquer pessoa que entra com a senha única pode criar, enviar e editar tudo. Visitantes só leem o que está
+"Visível no portal" e não veem os campos de controle interno, nem no XML.
 
-Dependências Debian:
+## Desenvolvimento
 
-    sudo apt-get install pkg-config python3-dev default-libmysqlclient-dev build-essential
+```bash
+cp .env.example .env
+docker compose up -d --build
+docker exec map composer install
+docker exec map php artisan key:generate
+docker exec map php artisan migrate
+```
 
-Opção se for usar virtualenv:
+Sistema em http://localhost:8000. O `/etc/hosts` precisa da linha `127.0.0.1 auth.local`. Na tela do
+senhaunica-faker, o callback é `http://localhost:8000/callback`.
 
-    python3 -m venv venv
-    source venv/bin/activate
-    ./venv/bin/pip3 install -r requirements.txt
+Testes (sqlite em memória, não tocam no banco): `docker exec map php artisan test`
 
-Gerando uma secret key:
+## Carga inicial (uma única vez)
 
-    python3 -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
+Lê a cópia do site antigo em `html/` e grava fichas, edições, imagens, documentos e páginas.
+**`migrate:fresh` apaga o banco inteiro: não use depois que alguém já tiver editado.**
 
-Configurando variáveis de ambiente (secret key gerada anteriormente e mysql):
+```bash
+docker exec map php artisan migrate:fresh
+docker exec map php artisan map:carga html --limpar
+```
 
-    cp .env.sample .env
+Depois disso as pastas `html/` e `antigo-django/` podem ser apagadas.
 
-Rodando migrations e subindo server:
+## Produção
 
-    python manage.py migrate
-    python manage.py runserver
+1. Dump do banco e arquivos:
+
+   ```bash
+   docker exec map_mariadb sh -c 'mariadb-dump -umap -pmap --single-transaction map' > map.sql
+   tar czf map-arquivos.tar.gz --exclude=reduzidas -C storage/app private
+   ```
+
+2. No servidor, importe o `map.sql`, extraia o tar em `storage/app/` (a pasta precisa ser gravável pelo Apache e
+   ficar em um volume) e rode `php artisan migrate --force`.
+
+3. No `.env`:
+
+   ```
+   APP_ENV=production
+   APP_DEBUG=false
+   APP_URL=https://map.prp.usp.br
+   TRUSTED_PROXIES=*
+   SENHAUNICA_KEY=... SENHAUNICA_SECRET=... SENHAUNICA_CALLBACK_ID=...
+   ```
+
+   Gere um `APP_KEY` próprio e apague `SENHAUNICA_DEV`. O callback cadastrado na USP é `APP_URL/callback`.
+
+### Atrás do proxy
+
+Em produção todos os links usam `APP_URL`, então o sistema funciona mesmo que o proxy troque o host ou não envie
+`X-Forwarded-Proto`. `TRUSTED_PROXIES=*` supõe que só o proxy alcança a porta do container; se não for o caso, informe o IP dele.
+
+nginx:
+
+```nginx
+location / {
+    proxy_pass http://127.0.0.1:8000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host $host;
+    client_max_body_size 512m;   # envio de vários fac-símiles
+    proxy_read_timeout 300s;
+}
+```
+
+Apache: `ProxyPreserveHost On`, `RequestHeader set X-Forwarded-Proto "https"` e `ProxyPass / http://127.0.0.1:8000/`.
+
+## Para mexer no código
+
+- `config/map.php`: campos do XML (ordem, rótulos, ajuda), etiquetas e camadas de leitura. Campo novo se cria aqui.
+- `app/Services/XmlMap.php` lê e escreve o XML; `Hiperedicao.php` monta as camadas e edita palavras; `Importador.php` aplica o XML ao banco.
+- Os endereços do site antigo (`/MAP.html`, `/MAP/Catalogo.html#0031`, `/MAP/0031_dip.html`…) redirecionam para os novos (`LegadoController`).
