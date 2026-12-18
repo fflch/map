@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AcessoController;
 use App\Http\Controllers\ArquivoController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\EdicaoController;
@@ -31,7 +32,7 @@ Route::get('/edicoes/{edicao}/baixar/{formato}', [EdicaoController::class, 'baix
 Route::get('/arquivos/{arquivo}/{nome?}', [ArquivoController::class, 'show'])->name('arquivos.show')->whereNumber('arquivo');
 Route::get('/paginas/{pagina}', [PaginaController::class, 'show'])->name('paginas.show');
 
-// ---------------------------------------------------------------- Edição: basta ter entrado com a senha única
+// ---------------------------------------------------------------- Edição: só entra quem está em SENHAUNICA_ADMINS ou liberado em Acessos
 Route::middleware('auth')->group(function () {
     Route::get('/fichas/nova', [RegistroController::class, 'create'])->name('registros.create');
     Route::post('/fichas', [RegistroController::class, 'store'])->name('registros.store');
@@ -71,6 +72,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/historico', [HistoricoController::class, 'index'])->name('historico.index');
     Route::get('/historico/{versao}', [HistoricoController::class, 'show'])->name('historico.show')->whereNumber('versao');
+    Route::get('/acessos', [AcessoController::class, 'index'])->name('acessos.index');
+    Route::post('/acessos', [AcessoController::class, 'store'])->name('acessos.store');
+    Route::patch('/acessos/{acesso}', [AcessoController::class, 'update'])->name('acessos.update');
+
     Route::post('/historico/{versao}/restaurar', [HistoricoController::class, 'restaurar'])->name('historico.restaurar')->whereNumber('versao');
 });
 

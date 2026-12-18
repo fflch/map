@@ -125,7 +125,7 @@
 
       <section id="entrar">
         <h2>{{ $topicos['entrar'] }}</h2>
-        <p>Para cadastrar e editar, clique em <strong>Entrar com senha única</strong>, no alto da página, e use o seu número USP e a sua senha. Ao voltar, aparecem o menu <strong>Editar</strong> e os botões de edição nas fichas, nas edições e na lista de XML.</p>
+        <p>Para cadastrar e editar, clique em <strong>Entrar com senha única</strong>, no alto da página, e use o seu número USP e a sua senha. Só entra quem foi autorizado: a lista fica em <strong>Editar › Acessos</strong>, onde qualquer pessoa da equipe pode liberar um número USP ou bloquear quem não deve mais entrar. Ao voltar, aparecem o menu <strong>Editar</strong> e os botões de edição nas fichas, nas edições e na lista de XML.</p>
         <p>Quem entra pode criar e alterar qualquer item, inclusive os feitos por outras pessoas. As alterações de fichas, textos e páginas ficam registradas no histórico, com nome e data.</p>
         @guest<p><a class="btn btn-map" href="{{ route('login') }}">Entrar com senha única</a></p>@endguest
       </section>

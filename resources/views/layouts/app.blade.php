@@ -47,6 +47,8 @@
               <li><a class="dropdown-item" href="{{ route('catalogo.index', ['situacao' => 'ocultas']) }}"><i class="bi bi-eye-slash"></i> Fichas ocultas</a></li>
               <li><a class="dropdown-item" href="{{ route('historico.index') }}"><i class="bi bi-clock-history"></i> Histórico</a></li>
               <li><a class="dropdown-item" href="{{ route('lixeira') }}"><i class="bi bi-trash"></i> Lixeira</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ route('acessos.index') }}"><i class="bi bi-people"></i> Acessos</a></li>
             </ul>
           </li>
         @endauth

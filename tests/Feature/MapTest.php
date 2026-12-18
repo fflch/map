@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Acesso;
 use App\Models\Arquivo;
 use App\Models\Edicao;
 use App\Models\Pagina;
@@ -32,7 +33,34 @@ class MapTest extends TestCase
     {
         parent::setUp();
         Storage::fake();
-        $this->pessoa = User::factory()->create(); // sem nenhuma permissão especial
+        config(['senhaunica.admins' => ['1234567']]);
+        $this->pessoa = User::factory()->create(['codpes' => 1234567]);
+    }
+
+    public function test_so_entra_quem_esta_no_env_ou_liberado_em_acessos(): void
+    {
+        $outra = User::factory()->create(['codpes' => 7654321]);
+        $this->actingAs($outra)->get('/fichas/nova')->assertRedirect(route('login', ['msg' => 'noLocalUser']));
+        $this->assertGuest();
+        $this->get('/login?msg=noLocalUser')->assertOk()->assertSee('não tem acesso ao sistema');
+        $this->assertFalse(User::factory()->make(['codpes' => null])->ehAdmin());
+
+        // quem está no .env libera outro número
+        $this->actingAs($this->pessoa)->post('/acessos', ['codpes' => 7654321, 'nome' => 'Outra'])->assertSessionHasNoErrors();
+        $this->actingAs($this->pessoa)->post('/acessos', ['codpes' => 7654321])->assertSessionHasErrors('codpes');
+        $this->actingAs($outra)->get('/acessos')->assertOk()->assertSee('7654321')->assertSee('1234567');
+
+        // bloquear desloga; não há rota para remover
+        $acesso = Acesso::firstWhere('codpes', 7654321);
+        $this->actingAs($this->pessoa)->patch("/acessos/{$acesso->id}", ['bloqueado' => 1])->assertSessionHasNoErrors();
+        $this->assertTrue($acesso->fresh()->bloqueado);
+        $this->actingAs($outra)->get('/acessos')->assertRedirect(route('login', ['msg' => 'noLocalUser']));
+        $this->actingAs($this->pessoa)->delete("/acessos/{$acesso->id}")->assertStatus(405);
+
+        // ninguém bloqueia a si mesmo
+        $this->actingAs($this->pessoa)->patch("/acessos/{$acesso->id}", ['bloqueado' => 0]);
+        $this->actingAs($outra)->patch("/acessos/{$acesso->id}", ['bloqueado' => 1])->assertSessionHas('alert-danger');
+        $this->assertFalse($acesso->fresh()->bloqueado);
     }
 
     private static function documento(string $codigo = '0900', string $campos = '', ?string $corpo = self::TEXTO): string

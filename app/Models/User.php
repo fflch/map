@@ -18,9 +18,15 @@ class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
-    use HasRoles;
 
+    use HasRoles;
     use HasSenhaunica;
+
+    /** Pode entrar (e, entrando, tem acesso total): está no .env ou liberado em Acessos. */
+    public function ehAdmin(): bool
+    {
+        return Acesso::permitido($this->codpes);
+    }
 
     /**
      * Get the attributes that should be cast.

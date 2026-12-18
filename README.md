@@ -69,6 +69,7 @@ Depois disso as pastas `html/` e `antigo-django/` podem ser apagadas.
    APP_URL=https://map.prp.usp.br
    TRUSTED_PROXIES=*
    SENHAUNICA_KEY=... SENHAUNICA_SECRET=... SENHAUNICA_CALLBACK_ID=...
+   SENHAUNICA_ADMINS=1234567,7654321   # nºs USP sempre liberados; os demais em Editar > Acessos
    ```
 
    Gere um `APP_KEY` próprio e apague `SENHAUNICA_DEV`. O callback cadastrado na USP é `APP_URL/callback`.
