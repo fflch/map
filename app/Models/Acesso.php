@@ -9,7 +9,7 @@ use Illuminate\Database\QueryException;
 /** Número USP autorizado a entrar no sistema. Não se apaga: bloqueia-se. */
 class Acesso extends Model
 {
-    protected $fillable = ['codpes', 'nome', 'bloqueado', 'user_id'];
+    protected $fillable = ['codpes', 'bloqueado', 'user_id'];
 
     protected $casts = ['bloqueado' => 'boolean', 'codpes' => 'integer'];
 

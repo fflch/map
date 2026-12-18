@@ -46,7 +46,9 @@ class MapTest extends TestCase
         $this->assertFalse(User::factory()->make(['codpes' => null])->ehAdmin());
 
         // quem está no .env libera outro número
-        $this->actingAs($this->pessoa)->post('/acessos', ['codpes' => 7654321, 'nome' => 'Outra'])->assertSessionHasNoErrors();
+        $this->actingAs($this->pessoa)->post('/acessos', ['codpes' => 7654321])->assertSessionHasNoErrors();
+        $this->actingAs($this->pessoa)->post('/acessos', ['codpes' => 5555555])->assertSessionHasNoErrors();
+        $this->actingAs($this->pessoa)->get('/acessos')->assertSee($outra->name)->assertSee('Ainda não fez login');
         $this->actingAs($this->pessoa)->post('/acessos', ['codpes' => 7654321])->assertSessionHasErrors('codpes');
         $this->actingAs($outra)->get('/acessos')->assertOk()->assertSee('7654321')->assertSee('1234567');
 

@@ -10,7 +10,7 @@ class AcessoController extends Controller
 {
     public function index()
     {
-        $acessos = Acesso::with('autor')->orderBy('bloqueado')->orderBy('nome')->orderBy('codpes')->get();
+        $acessos = Acesso::with('autor')->orderBy('bloqueado')->orderBy('codpes')->get();
         $doEnv = Acesso::doEnv();
         $codigos = array_merge($doEnv, $acessos->pluck('codpes')->map(fn ($c) => (string) $c)->all());
         $usuarios = User::whereIn('codpes', $codigos)->get()->keyBy('codpes');
@@ -22,7 +22,6 @@ class AcessoController extends Controller
     {
         $dados = $request->validate([
             'codpes' => 'required|integer|min:1|max:99999999|unique:acessos,codpes',
-            'nome' => 'nullable|string|max:255',
         ], ['codpes.unique' => 'Este número USP já está na lista. Se estiver bloqueado, use “Desbloquear”.'],
             ['codpes' => 'número USP']);
 
